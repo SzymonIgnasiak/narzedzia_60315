@@ -1,0 +1,38 @@
+name: Build Project EXE
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: '0 12 * * 0'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies from script
+      shell: powershell
+      run: |
+        ./installResources.ps1
+
+    - name: Build EXE with PyInstaller
+      shell: powershell
+      run: |
+        pyinstaller --onefile project.py
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: converted-program-exe
+        path: dist/project.exe
